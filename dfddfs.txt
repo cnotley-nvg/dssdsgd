@@ -1,0 +1,27 @@
+Step 15
+- PCCA Setup (PRCA and Bill are different)
+  - 1 Bill to# with type_record = P with PRCA that should different from BillTo. 
+  - 2 PRCA# with type_record = P with a PCCA# that is different from Billto PCCA (#1) 
+- Price Rule Setup at bill to level 
+  - The Account Type is 20
+  - Use Cost at ShipTo/BillTo is a No
+  - Customer should be Billto#
+  - Rule Type is a M with 25%
+  - Price Rule Level is 30
+  - Customer priority is 10
+ 
+
+
+It is calculating correctly in JDE. We can discuss in detail
+
+[Image]
+
+In addition:
+ 
+1. Working out the factor from intermediate steps. Should the system, when it can't find a direct conversion row, combine two or more rows to derive the answer (the way our item 665237 example needs cases-to-bags multiplied by bags-to-eaches)? Or is it acceptable to require that every conversion the pricing engine could ever need is already present as a single direct row, and that the data-loading process is responsible for making sure those direct rows exist? 
+A: This is correct the system should use the combination of the two records to drive the final UOM
+ 
+2. Falling back to the non-item-specific master table. Should the system, when the item-specific table has nothing useful, check the second, generic master table as a fallback? Or is the business comfortable that everything the pricing engine needs will always live in the item-specific table?                                                                                                                                                                    A: If the item is not on the master table, it need not fall back on other generic table. Treat this is an data issue and fail.                 
+ 
+3. What to do when the factor cannot be found at all. When there is no row and no way to derive one, should the pricing engine stop processing and raise a visible error, or should it silently assume the factor is 1 and continue? This is the behavior that determines whether a missing conversion becomes a loud failure or a silent mispricing
+A: Treat this as data issue and fail the test. 
